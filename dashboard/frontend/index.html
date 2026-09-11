@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ken-Betwa Inter-Basin Water Transfer Twin | AI Optimization Framework</title>
+  <meta name="description" content="AI-driven digital twin, NSGA-II optimization, and PPO reinforcement learning for sustainable inter-basin water transfer in India." />
+  
+  <!-- Modern Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  
+  <!-- Custom Vanilla CSS -->
+  <link rel="stylesheet" href="/static/index.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-logo-badge">
+          <span class="pulse-dot"></span>
+          <svg class="water-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Ken-Betwa Water Transfer Digital Twin</h1>
+          <p class="brand-subtitle">AI-Driven Hydraulic Twin • NSGA-II Optimization • PPO Adaptive Dispatch</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="status-indicator">
+          <span class="status-dot"></span>
+          <span id="system-status-text">Twin Engine: LIVE</span>
+        </div>
+        <button id="btn-refresh-sim" class="btn btn-primary">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          Re-Simulate
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <main class="main-layout">
+      <!-- Left Controls & Telemetry Sidebar -->
+      <aside class="sidebar-panel">
+        <div class="card glass-card">
+          <h2 class="card-title">Scenario & Policy Controls</h2>
+          
+          <div class="form-group">
+            <label for="scenario-select">Climate Scenario</label>
+            <select id="scenario-select" class="form-select">
+              <option value="NORMAL" selected>Normal Monsoon (~1080 mm Ken)</option>
+              <option value="DROUGHT">Bundelkhand Drought (-45% Deficit)</option>
+              <option value="FLOOD">Monsoon Cloudburst / Flood (+45%)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="policy-select">Transfer Dispatch Strategy</label>
+            <select id="policy-select" class="form-select">
+              <option value="PPO" selected>PPO Adaptive RL Agent (Deep RL)</option>
+              <option value="NSGA2">NSGA-II Pareto Knee Solution</option>
+              <option value="RULE_CURVE">Traditional Rule Curve (SOP)</option>
+              <option value="NO_TRANSFER">Baseline: No Transfer (Status Quo)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <div class="slider-label-row">
+              <label for="rainfall-scale-slider">Rainfall Multiplier</label>
+              <span id="rainfall-scale-val" class="slider-value">1.0x</span>
+            </div>
+            <input type="range" id="rainfall-scale-slider" min="0.5" max="1.5" step="0.05" value="1.0" class="form-slider" />
+          </div>
+
+          <div class="timeline-controls">
+            <div class="slider-label-row">
+              <label>Monthly Timeline Playback</label>
+              <span id="current-month-display" class="badge">Month: Jul (Monsoon Peak)</span>
+            </div>
+            <div class="timeline-row">
+              <button id="btn-play-pause" class="btn btn-sm btn-secondary">▶ Play</button>
+              <input type="range" id="month-scrubber" min="1" max="12" value="7" class="form-slider flex-1" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-Time Metric Telemetry Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card glass-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Water Transferred</span>
+              <span class="kpi-badge badge-blue">Canal Flow</span>
+            </div>
+            <div class="kpi-value" id="kpi-transferred">0.0 <small>MCM</small></div>
+            <div class="kpi-subtext" id="kpi-canal-util">Design: 72 m³/s capacity</div>
+          </div>
+
+          <div class="kpi-card glass-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Drought Deficit Mitigated</span>
+              <span class="kpi-badge badge-green" id="kpi-mitigation-pct">--%</span>
+            </div>
+            <div class="kpi-value" id="kpi-deficit">0.0 <small>MCM unmet</small></div>
+            <div class="kpi-subtext">Compared to No-Transfer Baseline</div>
+          </div>
+
+          <div class="kpi-card glass-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Panna Sanctuary E-Flow</span>
+              <span class="kpi-badge badge-emerald" id="kpi-eflow-status">COMPLIANT</span>
+            </div>
+            <div class="kpi-value" id="kpi-eflow-flow">0.0 <small>MCM/mo</small></div>
+            <div class="kpi-subtext">Statutory: ≥ 25 m³/s monsoon</div>
+          </div>
+
+          <div class="kpi-card glass-card">
+            <div class="kpi-header">
+              <span class="kpi-label">Pumping Energy</span>
+              <span class="kpi-badge badge-amber">Electricity</span>
+            </div>
+            <div class="kpi-value" id="kpi-energy">0.0 <small>MWh</small></div>
+            <div class="kpi-subtext">Static Lift Head: 18 meters</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center & Right Workspace: Map & Analytics Tabs -->
+      <section class="content-panel">
+        <!-- Navigation Tabs -->
+        <nav class="tabs-nav">
+          <button class="tab-btn active" data-tab="tab-map">Interactive Geospatial Map</button>
+          <button class="tab-btn" data-tab="tab-hydrographs">Hydrographs & Storage</button>
+          <button class="tab-btn" data-tab="tab-pareto">NSGA-II Pareto Frontier</button>
+          <button class="tab-btn" data-tab="tab-benchmarks">Policy Benchmarking</button>
+          <button class="tab-btn" data-tab="tab-dispatcher">Live AI Dispatcher</button>
+        </nav>
+
+        <!-- Tab 1: Geospatial Map View -->
+        <div id="tab-map" class="tab-pane active">
+          <div class="map-wrapper glass-card">
+            <div id="map" class="leaflet-map-container"></div>
+            
+            <!-- Map Overlay Legend -->
+            <div class="map-legend glass-overlay">
+              <h3 class="legend-title">Hydraulic Network Legend</h3>
+              <div class="legend-item"><span class="legend-line ken-line"></span> Ken River (Donor Basin)</div>
+              <div class="legend-item"><span class="legend-line betwa-line"></span> Betwa River (Recipient)</div>
+              <div class="legend-item"><span class="legend-line canal-line"></span> Ken-Betwa Link Canal (221 km)</div>
+              <div class="legend-item"><span class="legend-dot res-dot"></span> Storage Reservoirs (Daudhan, Rajghat, Matatila)</div>
+              <div class="legend-item"><span class="legend-dot eflow-dot"></span> Panna Tiger Reserve E-Flow Checkpoint</div>
+              <div class="legend-item"><span class="legend-dot demand-dot"></span> Bundelkhand Demand Centers</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Hydrographs & Storage Analytics -->
+        <div id="tab-hydrographs" class="tab-pane">
+          <div class="charts-container glass-card">
+            <div class="chart-header">
+              <h2 class="chart-title">12-Month Simulated Reservoir Storages & Canal Transfer</h2>
+              <span class="chart-legend-row">
+                <span class="chart-badge daudhan-badge">Daudhan Dam</span>
+                <span class="chart-badge rajghat-badge">Rajghat Dam</span>
+                <span class="chart-badge matatila-badge">Matatila Dam</span>
+                <span class="chart-badge canal-badge">Canal Transfer</span>
+              </span>
+            </div>
+            <div class="canvas-chart-box">
+              <canvas id="storageChart" width="800" height="350"></canvas>
+            </div>
+
+            <div class="chart-header secondary-chart-header">
+              <h2 class="chart-title">Water Deficits & Downstream Environmental Flows</h2>
+            </div>
+            <div class="canvas-chart-box">
+              <canvas id="deficitChart" width="800" height="220"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: NSGA-II Pareto Frontier -->
+        <div id="tab-pareto" class="tab-pane">
+          <div class="charts-container glass-card">
+            <div class="chart-header">
+              <div>
+                <h2 class="chart-title">Multi-Objective Pareto Trade-Off Cloud (NSGA-II)</h2>
+                <p class="chart-subtitle">Balancing Agricultural Drought Deficit vs Flood Surcharge vs Total Cost</p>
+              </div>
+              <div class="knee-summary-badge" id="knee-badge">
+                ★ Best Compromise (Knee Solution) Highlighted
+              </div>
+            </div>
+            <div class="canvas-chart-box">
+              <canvas id="paretoChart" width="800" height="380"></canvas>
+            </div>
+            <div id="pareto-details" class="details-panel">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Policy Benchmarks -->
+        <div id="tab-benchmarks" class="tab-pane">
+          <div class="charts-container glass-card">
+            <h2 class="chart-title">Comparative Strategy Performance Across Climate Scenarios</h2>
+            <p class="chart-subtitle">Benchmarking No-Transfer, Traditional Rule Curve, NSGA-II, and PPO Reinforcement Learning</p>
+            
+            <div class="benchmark-grid" id="benchmark-cards">
+              <!-- Dynamically populated from API -->
+            </div>
+
+            <div class="canvas-chart-box">
+              <canvas id="benchmarkChart" width="800" height="280"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 5: Live AI Dispatcher -->
+        <div id="tab-dispatcher" class="tab-pane">
+          <div class="charts-container glass-card">
+            <h2 class="chart-title">Online PPO Neural Network Dispatcher</h2>
+            <p class="chart-subtitle">Adjust real-time dam sensors and weather forecasts to query the trained PPO actor-critic network</p>
+
+            <div class="dispatcher-grid">
+              <div class="dispatcher-inputs">
+                <div class="form-group">
+                  <div class="slider-label-row">
+                    <label>Daudhan Dam Storage Fill</label>
+                    <span id="disp-daudhan-val" class="slider-value">70%</span>
+                  </div>
+                  <input type="range" id="disp-daudhan" min="0.1" max="1.0" step="0.05" value="0.70" class="form-slider" />
+                </div>
+
+                <div class="form-group">
+                  <div class="slider-label-row">
+                    <label>Rajghat Dam Storage Fill</label>
+                    <span id="disp-rajghat-val" class="slider-value">50%</span>
+                  </div>
+                  <input type="range" id="disp-rajghat" min="0.1" max="1.0" step="0.05" value="0.50" class="form-slider" />
+                </div>
+
+                <div class="form-group">
+                  <div class="slider-label-row">
+                    <label>Upcoming 7-Day Rainfall Forecast</label>
+                    <span id="disp-forecast-val" class="slider-value">65% (Heavy)</span>
+                  </div>
+                  <input type="range" id="disp-forecast" min="0.0" max="1.0" step="0.05" value="0.65" class="form-slider" />
+                </div>
+
+                <div class="form-group">
+                  <div class="slider-label-row">
+                    <label>Bundelkhand Demand Pressure</label>
+                    <span id="disp-demand-val" class="slider-value">80% (High)</span>
+                  </div>
+                  <input type="range" id="disp-demand" min="0.2" max="1.0" step="0.05" value="0.80" class="form-slider" />
+                </div>
+
+                <button id="btn-ask-ai" class="btn btn-primary w-full">Ask PPO Agent For Optimal Dispatch</button>
+              </div>
+
+              <div class="dispatcher-output glass-card">
+                <h3 class="output-title">PPO Neural Network Decision</h3>
+                <div class="ai-decision-box" id="ai-decision-box">
+                  <div class="decision-metric">
+                    <span class="decision-label">Canal Diversion Commanded:</span>
+                    <span class="decision-value highlight" id="ai-canal-frac">-- %</span>
+                  </div>
+                  <div class="decision-metric">
+                    <span class="decision-label">Transfer Volume:</span>
+                    <span class="decision-value" id="ai-canal-vol">-- MCM/mo</span>
+                  </div>
+                  <div class="decision-metric">
+                    <span class="decision-label">Spillway Gate Release:</span>
+                    <span class="decision-value" id="ai-release-frac">-- %</span>
+                  </div>
+                  <div class="decision-reasoning" id="ai-reasoning">
+                    Move the sliders and click "Ask PPO Agent" to evaluate real-time neural policy.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- Main Vanilla JS App -->
+  <script src="/static/app.js"></script>
+</body>
+</html>

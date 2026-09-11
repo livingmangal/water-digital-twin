@@ -1,0 +1,11 @@
+{
+"type": "FeatureCollection",
+"name": "reservoirs",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "res_id": "RES_DAUDHAN", "name": "Daudhan Dam", "river": "Ken", "basin_id": "KEN_BASIN", "gross_capacity_mcm": 2853.0, "live_capacity_mcm": 2775.0, "dead_storage_mcm": 78.0, "full_reservoir_level_m": 288.0, "dead_storage_level_m": 255.0, "catchment_area_sqkm": 19500.0, "purpose": "Inter-basin transfer, Irrigation, Hydropower, Flood control" }, "geometry": { "type": "Point", "coordinates": [ 79.865, 24.6 ] } },
+{ "type": "Feature", "properties": { "res_id": "RES_RAJGHAT", "name": "Rajghat Dam", "river": "Betwa", "basin_id": "BETWA_BASIN", "gross_capacity_mcm": 2170.0, "live_capacity_mcm": 1945.0, "dead_storage_mcm": 225.0, "full_reservoir_level_m": 371.0, "dead_storage_level_m": 353.0, "catchment_area_sqkm": 17000.0, "purpose": "Interstate MP-UP irrigation and municipal supply" }, "geometry": { "type": "Point", "coordinates": [ 78.233, 24.433 ] } },
+{ "type": "Feature", "properties": { "res_id": "RES_MATATILA", "name": "Matatila Dam", "river": "Betwa", "basin_id": "BETWA_BASIN", "gross_capacity_mcm": 1132.0, "live_capacity_mcm": 1019.0, "dead_storage_mcm": 113.0, "full_reservoir_level_m": 308.5, "dead_storage_level_m": 295.0, "catchment_area_sqkm": 20720.0, "purpose": "Hydropower and downstream irrigation supply" }, "geometry": { "type": "Point", "coordinates": [ 78.383, 25.1 ] } },
+{ "type": "Feature", "properties": { "res_id": "RES_PARICHHA", "name": "Parichha Weir", "river": "Betwa", "basin_id": "BETWA_BASIN", "gross_capacity_mcm": 150.0, "live_capacity_mcm": 130.0, "dead_storage_mcm": 20.0, "full_reservoir_level_m": 213.0, "dead_storage_level_m": 205.0, "catchment_area_sqkm": 22500.0, "purpose": "Jhansi city drinking supply and thermal power cooling" }, "geometry": { "type": "Point", "coordinates": [ 78.75, 25.51 ] } }
+]
+}
