@@ -1,6 +1,10 @@
 # Documentation
 docs/
 
+# Environment variables & API keys
+.env
+.env.local
+
 # Python caches and bytecode
 __pycache__/
 *.py[cod]
@@ -20,6 +24,7 @@ ENV/
 build/
 dist/
 *.egg-info/
+node_modules/
 
 # IDE and editors
 .vscode/
