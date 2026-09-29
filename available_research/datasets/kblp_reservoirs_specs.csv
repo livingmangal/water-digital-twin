@@ -1,0 +1,7 @@
+asset_id,name,river,basin,phase,latitude,longitude,gross_capacity_mcm,live_capacity_mcm,dead_storage_mcm,frl_m,mddl_or_dsl_m,catchment_area_sqkm,hydropower_mw,data_source
+RES_DAUDHAN,Daudhan Dam,Ken,Ken Sub-Basin,Phase I,24.6414,79.8251,2853.00,2683.74,169.27,288.00,246.00 (MDDL) / 240.00 (DSL),19535.0,103.0,"KBLPA / NWDA DPR & MoEF&CC Clearance"
+RES_RAJGHAT,Rajghat Dam,Betwa,Betwa Sub-Basin,Existing Cascade,24.7628,78.2339,2170.00,1945.00,225.00,370.89,353.00,17000.0,45.0,"CWC Reservoir Bulletin & Betwa River Board"
+RES_MATATILA,Matatila Dam,Betwa,Betwa Sub-Basin,Existing Cascade (Post-Sedimentation),25.1007,78.3749,882.00,707.00,175.00,308.46,295.00,20720.0,30.6,"CWC Revised Sedimentation Assessment (Original Gross 985.71 / Live 876.69 MCM)"
+RES_PARICHHA,Parichha Dam / Weir,Betwa,Betwa Sub-Basin,Existing Diversion (ICID Heritage),25.5200,78.7500,68.00,58.00,10.00,213.00,205.00,22500.0,0.0,"ICID World Heritage Irrigation Structure & UP Irrigation Dept"
+RES_LOWER_ORR,Lower Orr Dam,Orr (Betwa Tributary),Betwa Sub-Basin,Phase II,24.8472,78.0986,371.80,328.20,43.60,380.00,362.00,1986.0,0.0,"KBLPA / MoEF&CC Forest Clearance"
+BARRAGE_KOTHA,Kotha Barrage,Betwa,Betwa Sub-Basin,Phase II,24.0578,78.0211,50.00,42.00,8.00,393.00,387.00,4520.0,0.0,"KBLPA / MoEF&CC EAC Appraisal"
