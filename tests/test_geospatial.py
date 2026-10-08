@@ -15,6 +15,8 @@ def test_geospatial_files_exist():
     expected_files = [
         "basins.geojson",
         "reservoirs.geojson",
+        "phase2_assets.geojson",
+        "gauges.geojson",
         "rivers.geojson",
         "canals.geojson",
         "demands.geojson",
@@ -43,10 +45,10 @@ def test_reservoirs_layer():
         assert geom.is_valid
         assert geom.geom_type == "Point"
     
-    # Check Daudhan capacity
+    # Check Daudhan capacity (official KBLPA / NWDA DPR)
     daudhan = gdf[gdf["res_id"] == "RES_DAUDHAN"].iloc[0]
     assert daudhan["gross_capacity_mcm"] == 2853.0
-    assert daudhan["live_capacity_mcm"] == 2775.0
+    assert daudhan["live_capacity_mcm"] == 2683.74
 
 def test_canals_layer():
     gdf = gpd.read_file(os.path.join(DATA_DIR, "canals.geojson"))

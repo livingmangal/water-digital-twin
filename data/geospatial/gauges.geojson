@@ -1,0 +1,12 @@
+{
+"type": "FeatureCollection",
+"name": "gauges",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "station_id": "CWC_MADLA", "name": "CWC Madla / Panna Gauge", "river": "Ken", "station_type": "HO / E-Flow", "district": "Panna, MP" }, "geometry": { "type": "Point", "coordinates": [ 79.8347, 24.6235 ] } },
+{ "type": "Feature", "properties": { "station_id": "CWC_BANDA", "name": "CWC Banda Station", "river": "Ken", "station_type": "HO / FF", "district": "Banda, UP" }, "geometry": { "type": "Point", "coordinates": [ 80.3133, 25.4833 ] } },
+{ "type": "Feature", "properties": { "station_id": "CWC_CHILLAGHAT", "name": "CWC Chillaghat (Ken-Yamuna)", "river": "Ken / Yamuna", "station_type": "HO / FF", "district": "Banda, UP" }, "geometry": { "type": "Point", "coordinates": [ 80.5167, 25.7667 ] } },
+{ "type": "Feature", "properties": { "station_id": "CWC_SHAHJINA", "name": "CWC Shahjina Station", "river": "Betwa", "station_type": "HO / FF", "district": "Hamirpur, UP" }, "geometry": { "type": "Point", "coordinates": [ 80.1478, 25.95 ] } },
+{ "type": "Feature", "properties": { "station_id": "CWC_HAMIRPUR", "name": "CWC Hamirpur (Betwa-Yamuna)", "river": "Betwa / Yamuna", "station_type": "HO / FF", "district": "Hamirpur, UP" }, "geometry": { "type": "Point", "coordinates": [ 80.2125, 25.9175 ] } }
+]
+}
