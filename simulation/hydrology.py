@@ -1,7 +1,7 @@
 """
-Hydrological Simulation Engine — Simplified SWAT/HEC-HMS Surrogate Model
-Generates daily/monthly rainfall-runoff, catchment inflows, and PET using
-calibrated SCS-CN and two-layer soil moisture deficit models.
+Hydrological Simulation Engine — Calibrated SCS-CN + Soil Moisture Surrogate Model
+Generates monthly rainfall-runoff, catchment inflows, and FAO-56 ET0 using
+real 2001-2024 ERA5 Bundelkhand reanalysis & NWDA/CWC 75%-dependable yield calibration.
 """
 
 import os
@@ -12,90 +12,119 @@ from typing import Dict, List, Tuple, Any, Optional
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLIMATE_DIR = os.path.join(BASE_DIR, "data", "climate")
+ERA5_FILE = os.path.join(CLIMATE_DIR, "real_bundelkhand_era5.json")
 os.makedirs(CLIMATE_DIR, exist_ok=True)
 
-# Monthly historical rainfall distribution fractions for Central India (IMD normals)
-# Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec
-MONSOON_MONTH_WEIGHTS = np.array([
-    0.012, 0.014, 0.009, 0.006, 0.012,
-    0.135, 0.330, 0.295, 0.145, 0.030,
-    0.005, 0.007
+# Real 2001-2024 ERA5 monthly normal rainfall (mm) for Ken (Daudhan) & Betwa (Rajghat)
+KEN_MONTHLY_NORMAL_RAIN_MM = np.array([
+    20.4, 16.4, 16.4, 7.0, 6.7, 130.2,
+    326.8, 284.6, 166.1, 31.5, 7.0, 8.4
+])
+BETWA_MONTHLY_NORMAL_RAIN_MM = np.array([
+    15.2, 13.4, 9.5, 5.7, 9.8, 121.1,
+    310.7, 277.5, 158.9, 23.3, 7.2, 6.2
 ])
 
-# Monthly average Potential Evapotranspiration (PET) in mm for Bundelkhand
+# Derived normalized monthly monsoon distribution weights (sums to 1.0)
+MONSOON_MONTH_WEIGHTS = KEN_MONTHLY_NORMAL_RAIN_MM / KEN_MONTHLY_NORMAL_RAIN_MM.sum()
+BETWA_MONTH_WEIGHTS = BETWA_MONTHLY_NORMAL_RAIN_MM / BETWA_MONTHLY_NORMAL_RAIN_MM.sum()
+
+# Real 2001-2024 ERA5 monthly mean FAO-56 Reference Evapotranspiration (ET0 in mm) at Daudhan
 MONTHLY_PET_MM = np.array([
-    72.0, 95.0, 155.0, 210.0, 245.0, 215.0,
-    140.0, 125.0, 130.0, 125.0, 88.0, 68.0
+    92.9, 118.1, 178.8, 223.0, 249.6, 190.2,
+    114.3, 102.5, 113.3, 131.4, 107.5, 91.5
 ])
+
+# Bundelkhand seasonal demand profiles (monthly weights summing to 1.0)
+# Rabi irrigation peaks Nov-Mar; Kharif supplementary in Jul-Sep; Summer peak in Apr-May
+IRR_SEASONAL_WEIGHTS = np.array([
+    0.13, 0.13, 0.11, 0.05, 0.04, 0.04,
+    0.05, 0.05, 0.06, 0.10, 0.12, 0.12
+])
+DRINKING_SEASONAL_WEIGHTS = np.array([
+    0.075, 0.075, 0.085, 0.095, 0.105, 0.100,
+    0.080, 0.075, 0.075, 0.080, 0.080, 0.075
+])
+# Statutory Panna Tiger Reserve E-Flow (494 MCM/yr: >= 25 m3/s [~65 MCM/mo] Jun-Sep; >= 6 m3/s [~16-30 MCM/mo] Oct-May)
+PANNA_EFLOW_MONTHLY_MCM = np.array([
+    24.0, 20.0, 18.0, 16.0, 16.0, 65.0,
+    85.0, 85.0, 68.0, 42.0, 30.0, 25.0
+])  # Sum = 494.0 MCM/yr
+
+
+def get_monthly_demands(month_of_year: int) -> Dict[str, float]:
+    """
+    Returns realistic seasonal demands (MCM/month) for month 1..12:
+    - MP Irrigation: 1,150 MCM/yr
+    - UP Irrigation: 950 MCM/yr
+    - Drinking Water (~62 lakh pop): 350 MCM/yr
+    - Panna Tiger Reserve Statutory E-Flow: 494 MCM/yr (NWDA/CWC DPR)
+    """
+    idx = (month_of_year - 1) % 12
+    return {
+        "DEMAND_IRR_MP": round(float(1150.0 * IRR_SEASONAL_WEIGHTS[idx]), 2),
+        "DEMAND_IRR_UP": round(float(950.0 * IRR_SEASONAL_WEIGHTS[idx]), 2),
+        "DEMAND_DRINKING": round(float(350.0 * DRINKING_SEASONAL_WEIGHTS[idx]), 2),
+        "DEMAND_EFLOW_PANNA": float(PANNA_EFLOW_MONTHLY_MCM[idx]),
+    }
 
 
 class HydrologicalModel:
     """
-    Conceptual Rainfall-Runoff Model (SCS-CN + Soil Reservoir Bucket).
-    Simulates catchment runoff feeding into river network nodes.
+    Conceptual Rainfall-Runoff Model (SCS-CN + Two-Layer Soil Moisture & Deep Percolation).
+    Calibrated to Central Indian Bundelkhand hard-rock catchments (~6,590 MCM 75%-dep yield at Daudhan).
     """
 
     def __init__(
         self,
         catchment_area_sqkm: float,
-        curve_number: float = 70.0,
-        baseflow_fraction: float = 0.08,
-        soil_capacity_mm: float = 200.0
+        curve_number: float = 65.0,
+        baseflow_fraction: float = 0.10,
+        soil_capacity_mm: float = 220.0,
+        deep_loss_fraction: float = 0.32,
     ):
         self.area_sqkm = catchment_area_sqkm
         self.cn = curve_number
         self.baseflow_frac = baseflow_fraction
         self.soil_capacity_mm = soil_capacity_mm
-        
-        # State variables
-        self.soil_moisture_mm = 0.30 * soil_capacity_mm  # Initial moisture
-        self.groundwater_store_mm = 10.0
+        self.deep_loss_fraction = deep_loss_fraction
 
-        # Calculate potential maximum retention S (mm)
-        # S = (25400 / CN) - 254
+        self.soil_moisture_mm = 0.25 * soil_capacity_mm
+        self.groundwater_store_mm = 12.0
+
         self.s_retention = (25400.0 / self.cn) - 254.0
         self.initial_abstraction = 0.20 * self.s_retention
 
     def step(self, rainfall_mm: float, pet_mm: float) -> Tuple[float, float, float]:
         """
-        Calculates monthly runoff volume for given precipitation and PET.
-        
-        Returns:
-            Tuple of (total_runoff_mcm, actual_et_mm, soil_moisture_mm)
+        Calculates monthly runoff volume (MCM) for given precipitation and PET (mm).
+        Returns: (total_runoff_mcm, actual_et_mm, soil_moisture_mm)
         """
-        # 1. Soil moisture adjustment on retention S
         moisture_ratio = self.soil_moisture_mm / self.soil_capacity_mm
         adjusted_s = self.s_retention * (1.2 - 0.5 * moisture_ratio)
         ia = 0.20 * adjusted_s
 
-        # 2. Surface runoff via modified monthly SCS-CN equation
         if rainfall_mm > ia:
             q_surface_mm = ((rainfall_mm - ia) ** 2) / (rainfall_mm - ia + 2.0 * adjusted_s)
         else:
             q_surface_mm = 0.0
 
-        # 3. Infiltration into soil
         infiltration_mm = max(0.0, rainfall_mm - q_surface_mm)
-        
-        # 4. Actual Evapotranspiration
         aet_mm = min(pet_mm, self.soil_moisture_mm + infiltration_mm)
-        
-        # 5. Soil moisture balance
+
         net_soil_water = self.soil_moisture_mm + infiltration_mm - aet_mm
         recharge_mm = 0.0
         if net_soil_water > self.soil_capacity_mm:
-            recharge_mm = net_soil_water - self.soil_capacity_mm
+            excess = net_soil_water - self.soil_capacity_mm
+            recharge_mm = excess * (1.0 - self.deep_loss_fraction)
             self.soil_moisture_mm = self.soil_capacity_mm
         else:
             self.soil_moisture_mm = max(0.0, net_soil_water)
 
-        # 6. Baseflow from groundwater
         self.groundwater_store_mm += recharge_mm
         q_base_mm = self.baseflow_frac * self.groundwater_store_mm
         self.groundwater_store_mm -= q_base_mm
 
-        # 7. Total Runoff Depth (mm) to Volume (MCM)
-        # 1 mm depth over 1 sqkm = 1,000 m3 = 0.001 MCM
         total_runoff_mm = q_surface_mm + q_base_mm
         runoff_volume_mcm = total_runoff_mm * self.area_sqkm * 1e-3
 
@@ -104,39 +133,76 @@ class HydrologicalModel:
 
 class ClimateScenarioGenerator:
     """
-    Generates realistic 12-month to 60-month climate series for Ken and Betwa basins.
+    Generates or retrieves 12- to 60-month climate series for Ken and Betwa basins
+    backed by real 2001-2024 ERA5 Bundelkhand reanalysis observations.
     """
 
-    @staticmethod
+    _era5_cache: Optional[Dict[str, Any]] = None
+
+    @classmethod
+    def _load_era5(cls) -> Optional[Dict[str, Any]]:
+        if cls._era5_cache is None and os.path.exists(ERA5_FILE):
+            with open(ERA5_FILE, "r", encoding="utf-8") as f:
+                cls._era5_cache = json.load(f)
+        return cls._era5_cache
+
+    @classmethod
+    def get_historical_year(cls, year: int) -> Optional[Dict[str, Any]]:
+        """Returns observed ERA5 12-month series for a specific historical year (2001-2024)."""
+        era5 = cls._load_era5()
+        if not era5:
+            return None
+        ken_rows = [r for r in era5["stations"]["KEN_DAUDHAN"]["monthly"] if r["year"] == year]
+        betwa_rows = [r for r in era5["stations"]["BETWA_RAJGHAT"]["monthly"] if r["year"] == year]
+        if len(ken_rows) != 12 or len(betwa_rows) != 12:
+            return None
+        return {
+            "scenario": f"HIST_{year}",
+            "years": 1,
+            "months": list(range(1, 13)),
+            "ken_rainfall_mm": [r["rain_mm"] for r in ken_rows],
+            "betwa_rainfall_mm": [r["rain_mm"] for r in betwa_rows],
+            "pet_mm": [r["et0_mm"] for r in ken_rows],
+            "source": f"Open-Meteo ERA5 Observed ({year})",
+        }
+
+    @classmethod
     def generate_annual_series(
+        cls,
         scenario: str = "NORMAL",
         years: int = 1,
-        seed: int = 42
+        seed: int = 42,
     ) -> Dict[str, Any]:
         """
-        Generates synthetic monthly rainfall and PET time series.
-        
-        Scenarios:
-            - NORMAL: Average monsoon (~1,080 mm Ken, ~840 mm Betwa)
-            - DROUGHT: Severe deficit (~560 mm Ken, ~420 mm Betwa)
-            - FLOOD: Surplus monsoon (+40%, ~1,520 mm Ken, ~1,180 mm Betwa)
+        Generates calibrated monthly rainfall and PET time series.
+        Supports synthetic scenarios (NORMAL, DROUGHT, FLOOD) calibrated to ERA5 normals
+        as well as direct historical years (HIST_2002, HIST_2007, HIST_2015, HIST_2019, HIST_2022, HIST_2023).
         """
-        rng = np.random.default_rng(seed)
-        total_months = years * 12
+        sc_upper = scenario.upper()
 
-        # Base annual rainfall by basin
-        if scenario.upper() == "DROUGHT":
-            base_ken_annual = 560.0
-            base_betwa_annual = 420.0
-            anomaly_mult = 0.60
-        elif scenario.upper() == "FLOOD":
-            base_ken_annual = 1520.0
-            base_betwa_annual = 1180.0
-            anomaly_mult = 1.45
-        else:  # NORMAL
-            base_ken_annual = 1080.0
-            base_betwa_annual = 840.0
-            anomaly_mult = 1.0
+        # Check for exact historical year request (e.g. HIST_2015)
+        if sc_upper.startswith("HIST_") and years == 1:
+            try:
+                yr = int(sc_upper.split("_")[1])
+                hist = cls.get_historical_year(yr)
+                if hist is not None:
+                    return hist
+            except (IndexError, ValueError):
+                pass
+
+        rng = np.random.default_rng(seed)
+
+        if sc_upper == "DROUGHT":
+            # Real Bundelkhand severe drought (~2007 / 2015 regime: ~640 mm Ken, ~535 mm Betwa)
+            base_ken_annual = 640.0
+            base_betwa_annual = 535.0
+        elif sc_upper == "FLOOD":
+            # Real Bundelkhand extreme flood (~2019 / 2013 regime: ~1,380 mm Ken, ~1,280 mm Betwa)
+            base_ken_annual = 1380.0
+            base_betwa_annual = 1280.0
+        else:  # NORMAL (2001-2024 ERA5 mean)
+            base_ken_annual = 1021.5
+            base_betwa_annual = 958.4
 
         ken_rainfall = []
         betwa_rainfall = []
@@ -144,55 +210,54 @@ class ClimateScenarioGenerator:
         month_indices = []
 
         for y in range(years):
-            # Stochastic yearly fluctuation (+/- 8%)
-            y_noise_k = rng.normal(1.0, 0.06)
-            y_noise_b = rng.normal(1.0, 0.07)
-            
+            y_noise_k = rng.normal(1.0, 0.05)
+            y_noise_b = rng.normal(1.0, 0.06)
+
             for m in range(12):
                 month_indices.append(y * 12 + m + 1)
-                weight = MONSOON_MONTH_WEIGHTS[m]
-                
-                # Monthly noise
-                m_noise_k = max(0.1, rng.normal(1.0, 0.12))
-                m_noise_b = max(0.1, rng.normal(1.0, 0.14))
+                w_k = MONSOON_MONTH_WEIGHTS[m]
+                w_b = BETWA_MONTH_WEIGHTS[m]
 
-                rf_k = base_ken_annual * weight * y_noise_k * m_noise_k
-                rf_b = base_betwa_annual * weight * y_noise_b * m_noise_b
+                m_noise_k = max(0.15, rng.normal(1.0, 0.10))
+                m_noise_b = max(0.15, rng.normal(1.0, 0.12))
 
-                # In flood years, add peak cloudburst in July/August
-                if scenario.upper() == "FLOOD" and m in [6, 7]:
-                    rf_k += rng.uniform(80.0, 160.0)
-                    rf_b += rng.uniform(60.0, 120.0)
+                rf_k = base_ken_annual * w_k * y_noise_k * m_noise_k
+                rf_b = base_betwa_annual * w_b * y_noise_b * m_noise_b
+
+                if sc_upper == "FLOOD" and m in [6, 7]:
+                    rf_k += rng.uniform(70.0, 140.0)
+                    rf_b += rng.uniform(55.0, 110.0)
 
                 ken_rainfall.append(round(float(rf_k), 1))
                 betwa_rainfall.append(round(float(rf_b), 1))
                 pet_series.append(round(float(MONTHLY_PET_MM[m]), 1))
 
         return {
-            "scenario": scenario.upper(),
+            "scenario": sc_upper,
             "years": years,
             "months": month_indices,
             "ken_rainfall_mm": ken_rainfall,
             "betwa_rainfall_mm": betwa_rainfall,
-            "pet_mm": pet_series
+            "pet_mm": pet_series,
+            "source": "Calibrated to ERA5 2001-2024 & IMD Bundelkhand Normals",
         }
 
 
 class HydrologicalSimulator:
     """
-    Drives the complete digital twin through multi-year hydrological time series.
+    Drives the digital twin through multi-year hydrological time series.
+    Sub-catchment curve numbers calibrated to NWDA 6,590 MCM 75%-dependable yield at Daudhan.
     """
 
     def __init__(self):
-        # Catchment models for each hydraulic node
-        # Daudhan Dam catchment: 19,500 km2
-        self.ken_model = HydrologicalModel(catchment_area_sqkm=19500.0, curve_number=72.0)
+        # Daudhan Dam catchment: 19,535 km2 (NWDA DPR)
+        self.ken_model = HydrologicalModel(catchment_area_sqkm=19535.0, curve_number=64.0)
         # Rajghat Dam catchment: 17,000 km2
-        self.betwa_rajghat_model = HydrologicalModel(catchment_area_sqkm=17000.0, curve_number=68.0)
+        self.betwa_rajghat_model = HydrologicalModel(catchment_area_sqkm=17000.0, curve_number=62.0)
         # Matatila intermediate catchment: 3,720 km2
-        self.matatila_inter_model = HydrologicalModel(catchment_area_sqkm=3720.0, curve_number=70.0)
+        self.matatila_inter_model = HydrologicalModel(catchment_area_sqkm=3720.0, curve_number=64.0)
         # Parichha intermediate catchment: 1,780 km2
-        self.parichha_inter_model = HydrologicalModel(catchment_area_sqkm=1780.0, curve_number=70.0)
+        self.parichha_inter_model = HydrologicalModel(catchment_area_sqkm=1780.0, curve_number=64.0)
 
     def run_inflows(self, climate_data: Dict[str, Any]) -> pd.DataFrame:
         """
@@ -206,19 +271,13 @@ class HydrologicalSimulator:
 
         records = []
         for i, m in enumerate(months):
-            # Month of year 1..12
             m_of_year = (m - 1) % 12 + 1
-            
-            # Ken basin runoff (feeds Daudhan)
+
             ken_inflow_mcm, _, _ = self.ken_model.step(k_rf[i], pet[i])
-            # Betwa Rajghat runoff
             rajghat_inflow_mcm, _, _ = self.betwa_rajghat_model.step(b_rf[i], pet[i])
-            # Matatila intermediate runoff
             matatila_inflow_mcm, _, _ = self.matatila_inter_model.step(b_rf[i], pet[i])
-            # Parichha intermediate runoff
             parichha_inflow_mcm, _, _ = self.parichha_inter_model.step(b_rf[i], pet[i])
 
-            # Headwater split: 80% upstream headwaters, 20% direct lake catchment
             records.append({
                 "month_index": m,
                 "month_of_year": m_of_year,
@@ -230,14 +289,14 @@ class HydrologicalSimulator:
                 "BETWA_HEADWATERS": round(rajghat_inflow_mcm * 0.85, 2),
                 "RES_RAJGHAT": round(rajghat_inflow_mcm * 0.15, 2),
                 "RES_MATATILA": round(matatila_inflow_mcm, 2),
-                "RES_PARICHHA": round(parichha_inflow_mcm, 2)
+                "RES_PARICHHA": round(parichha_inflow_mcm, 2),
             })
 
         return pd.DataFrame(records)
 
 
 def save_precomputed_scenarios():
-    """Generates and saves standard 36-month reference scenarios."""
+    """Generates and saves standard 36-month reference scenarios plus observed historical years."""
     scenarios = {}
     for sc in ["NORMAL", "DROUGHT", "FLOOD"]:
         clim = ClimateScenarioGenerator.generate_annual_series(scenario=sc, years=3, seed=101)
@@ -245,13 +304,24 @@ def save_precomputed_scenarios():
         inflows_df = sim.run_inflows(clim)
         scenarios[sc] = {
             "climate": clim,
-            "inflows": inflows_df.to_dict(orient="records")
+            "inflows": inflows_df.to_dict(orient="records"),
         }
+
+    # Add representative real observed historical Bundelkhand years
+    for yr, label in [(2002, "HIST_2002"), (2007, "HIST_2007"), (2015, "HIST_2015"), (2019, "HIST_2019"), (2022, "HIST_2022"), (2023, "HIST_2023")]:
+        clim = ClimateScenarioGenerator.get_historical_year(yr)
+        if clim:
+            sim = HydrologicalSimulator()
+            inflows_df = sim.run_inflows(clim)
+            scenarios[label] = {
+                "climate": clim,
+                "inflows": inflows_df.to_dict(orient="records"),
+            }
 
     out_path = os.path.join(CLIMATE_DIR, "climate_scenarios.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(scenarios, f, indent=2)
-    print(f"Precomputed climate scenarios saved to {out_path}")
+    print(f"Precomputed calibrated climate scenarios saved to {out_path}")
 
 
 if __name__ == "__main__":
