@@ -16,7 +16,7 @@ if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
 from simulation.twin_graph import WaterTwinGraph
-from simulation.hydrology import ClimateScenarioGenerator, HydrologicalSimulator
+from simulation.hydrology import ClimateScenarioGenerator, HydrologicalSimulator, get_monthly_demands
 
 GEOSPATIAL_DIR = os.path.join(BASE_DIR, "data", "geospatial")
 
@@ -62,13 +62,9 @@ class InterBasinWaterEnv(gym.Env):
         self.rng = np.random.default_rng(seed)
 
     def _init_demands(self):
-        self.demands = {
-            "DEMAND_IRR_MP": 95.8,
-            "DEMAND_IRR_UP": 79.2,
-            "DEMAND_DRINKING": 29.2,
-            "DEMAND_EFLOW_PANNA": 35.0
-        }
-        self.total_target_demand = sum(self.demands.values())
+        # Annual totals: MP Irr 1150, UP Irr 950, Drinking 350, Panna E-Flow 494 MCM
+        self.demands = get_monthly_demands(1)
+        self.total_target_demand = (1150.0 + 950.0 + 350.0 + 494.0) / 12.0
 
     def _generate_climate(self):
         seed_val = int(self.rng.integers(1000, 999999))
@@ -131,8 +127,10 @@ class InterBasinWaterEnv(gym.Env):
         canal_action = float(action[0])
         release_action = float(action[1])
 
-        # Current inflow from record
+        # Current inflow from record & seasonal demand
         row = self.inflow_records[self.current_step_idx % len(self.inflow_records)]
+        m_of_year = row["month_of_year"]
+        monthly_demands = get_monthly_demands(m_of_year)
         inflows = {
             "KEN_HEADWATERS": row["KEN_HEADWATERS"],
             "RES_DAUDHAN": row["RES_DAUDHAN"],
@@ -149,7 +147,7 @@ class InterBasinWaterEnv(gym.Env):
         # Twin step
         res = self.twin.step(
             inflows=inflows,
-            demands=self.demands,
+            demands=monthly_demands,
             canal_transfer_mcm=cmd_transfer
         )
 
@@ -158,7 +156,8 @@ class InterBasinWaterEnv(gym.Env):
         # Calculate reward terms
         # 1. Deficit penalty
         tot_deficit = res["mp_irr_deficit"] + res["up_irr_deficit"] + res["drinking_deficit"]
-        norm_deficit = min(1.0, tot_deficit / self.total_target_demand)
+        step_target = monthly_demands["DEMAND_IRR_MP"] + monthly_demands["DEMAND_IRR_UP"] + monthly_demands["DEMAND_DRINKING"]
+        norm_deficit = min(1.0, tot_deficit / max(1.0, step_target))
         r_deficit = -2.5 * (norm_deficit ** 2)
 
         # 2. Flood spill penalty
@@ -166,8 +165,8 @@ class InterBasinWaterEnv(gym.Env):
         r_flood = -3.0 * norm_spill
 
         # 3. E-flow violation penalty (Panna Tiger Reserve)
-        panna_target = self.demands["DEMAND_EFLOW_PANNA"]
-        norm_eflow_def = min(1.0, res["panna_eflow_deficit"] / panna_target)
+        panna_target = monthly_demands["DEMAND_EFLOW_PANNA"]
+        norm_eflow_def = min(1.0, res["panna_eflow_deficit"] / max(1.0, panna_target))
         r_eflow = -4.0 * (norm_eflow_def ** 2)
 
         # 4. Energy cost penalty

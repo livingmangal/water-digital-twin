@@ -132,7 +132,7 @@ def run_comprehensive_benchmark(model: Optional[PPO] = None) -> Dict[str, Any]:
         action, _ = model.predict(obs, deterministic=True)
         return action
 
-    scenarios = ["NORMAL", "DROUGHT", "FLOOD"]
+    scenarios = ["NORMAL", "DROUGHT", "FLOOD", "HIST_2007", "HIST_2015", "HIST_2019"]
     results = {}
 
     for sc in scenarios:
@@ -153,5 +153,5 @@ def run_comprehensive_benchmark(model: Optional[PPO] = None) -> Dict[str, Any]:
 
 
 if __name__ == "__main__":
-    trained_model = train_agent(total_timesteps=12000, seed=42)
+    trained_model = train_agent(total_timesteps=20000, seed=42)
     run_comprehensive_benchmark(trained_model)

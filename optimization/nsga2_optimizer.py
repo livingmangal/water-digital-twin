@@ -24,7 +24,7 @@ from pymoo.operators.sampling.rnd import FloatRandomSampling
 from pymoo.termination import get_termination
 
 from simulation.twin_graph import WaterTwinGraph
-from simulation.hydrology import ClimateScenarioGenerator, HydrologicalSimulator
+from simulation.hydrology import ClimateScenarioGenerator, HydrologicalSimulator, get_monthly_demands
 
 DATA_DIR = os.path.join(BASE_DIR, "data")
 GEOSPATIAL_DIR = os.path.join(DATA_DIR, "geospatial")
@@ -90,8 +90,10 @@ class InterBasinTransferProblem(ElementwiseProblem):
         tot_water_transferred = 0.0
 
         for m_idx, row in enumerate(self.inflow_records):
-            month_of_year = row["month_of_year"] - 1
+            m_num = row["month_of_year"]
+            month_of_year = m_num - 1
             cmd_transfer = monthly_transfer_fractions[month_of_year] * twin.edges_data["CANAL_KB_LINK"].max_capacity_mcm
+            monthly_demands = get_monthly_demands(m_num)
 
             inflows = {
                 "KEN_HEADWATERS": row["KEN_HEADWATERS"],
@@ -104,7 +106,7 @@ class InterBasinTransferProblem(ElementwiseProblem):
 
             res = twin.step(
                 inflows=inflows,
-                demands=self.demands,
+                demands=monthly_demands,
                 canal_transfer_mcm=cmd_transfer
             )
 

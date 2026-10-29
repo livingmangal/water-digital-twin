@@ -1,11 +1,11 @@
 {
   "NORMAL": {
     "no_transfer": {
-      "total_deficit_mcm": 1149.6,
-      "total_spill_mcm": 16617.08,
+      "total_deficit_mcm": 1150.0,
+      "total_spill_mcm": 15309.33,
       "total_transfer_mcm": 0.0,
       "total_energy_kwh": 0.0,
-      "total_reward": -9.37,
+      "total_reward": -10.52,
       "monthly_transfers_mcm": [
         0.0,
         0.0,
@@ -22,11 +22,11 @@
       ]
     },
     "rule_curve": {
-      "total_deficit_mcm": 922.69,
-      "total_spill_mcm": 16439.32,
+      "total_deficit_mcm": 859.5,
+      "total_spill_mcm": 15048.03,
       "total_transfer_mcm": 597.12,
       "total_energy_kwh": 39048064.8,
-      "total_reward": -8.33,
+      "total_reward": -7.62,
       "monthly_transfers_mcm": [
         9.3,
         9.3,
@@ -43,55 +43,55 @@
       ]
     },
     "nsga2_optimal": {
-      "total_deficit_mcm": 865.4,
-      "total_spill_mcm": 16292.69,
-      "total_transfer_mcm": 747.89,
-      "total_energy_kwh": 48907701.6,
-      "total_reward": -8.44,
+      "total_deficit_mcm": 812.27,
+      "total_spill_mcm": 14916.06,
+      "total_transfer_mcm": 646.38,
+      "total_energy_kwh": 42269530.4,
+      "total_reward": -7.81,
       "monthly_transfers_mcm": [
-        8.0,
-        78.2,
-        129.7,
-        130.8,
-        74.5,
-        40.1,
-        1.7,
-        106.7,
-        103.6,
-        25.6,
-        21.6,
-        27.4
+        117.6,
+        126.7,
+        118.7,
+        2.4,
+        11.9,
+        29.7,
+        0.6,
+        85.3,
+        84.7,
+        6.9,
+        36.2,
+        25.8
       ]
     },
     "ppo_adaptive": {
-      "total_deficit_mcm": 442.54,
-      "total_spill_mcm": 15964.4,
-      "total_transfer_mcm": 1860.67,
-      "total_energy_kwh": 121676873.7,
-      "total_reward": -7.95,
+      "total_deficit_mcm": 232.43,
+      "total_spill_mcm": 14773.81,
+      "total_transfer_mcm": 2091.62,
+      "total_energy_kwh": 136779653.7,
+      "total_reward": -5.7,
       "monthly_transfers_mcm": [
-        166.0,
+        186.6,
+        186.6,
+        186.6,
+        186.6,
+        86.3,
+        139.4,
         186.6,
         186.6,
         186.6,
         186.6,
         186.6,
-        186.6,
-        186.6,
-        186.6,
-        60.5,
-        50.6,
-        90.8
+        186.6
       ]
     }
   },
   "DROUGHT": {
     "no_transfer": {
-      "total_deficit_mcm": 1149.6,
-      "total_spill_mcm": 2040.43,
+      "total_deficit_mcm": 1150.0,
+      "total_spill_mcm": 1673.17,
       "total_transfer_mcm": 0.0,
       "total_energy_kwh": 0.0,
-      "total_reward": -2.82,
+      "total_reward": -4.75,
       "monthly_transfers_mcm": [
         0.0,
         0.0,
@@ -108,11 +108,11 @@
       ]
     },
     "rule_curve": {
-      "total_deficit_mcm": 922.69,
-      "total_spill_mcm": 1915.17,
+      "total_deficit_mcm": 859.5,
+      "total_spill_mcm": 1462.42,
       "total_transfer_mcm": 597.12,
       "total_energy_kwh": 39048064.8,
-      "total_reward": -1.83,
+      "total_reward": -0.98,
       "monthly_transfers_mcm": [
         9.3,
         9.3,
@@ -129,55 +129,55 @@
       ]
     },
     "nsga2_optimal": {
-      "total_deficit_mcm": 865.4,
-      "total_spill_mcm": 1769.84,
-      "total_transfer_mcm": 747.89,
-      "total_energy_kwh": 48907701.6,
-      "total_reward": -1.11,
+      "total_deficit_mcm": 812.27,
+      "total_spill_mcm": 1346.9,
+      "total_transfer_mcm": 646.38,
+      "total_energy_kwh": 42269530.4,
+      "total_reward": -0.48,
       "monthly_transfers_mcm": [
-        8.0,
-        78.2,
-        129.7,
-        130.8,
-        74.5,
-        40.1,
-        1.7,
-        106.7,
-        103.6,
-        25.6,
-        21.6,
-        27.4
+        117.6,
+        126.7,
+        118.7,
+        2.4,
+        11.9,
+        29.7,
+        0.6,
+        85.3,
+        84.7,
+        6.9,
+        36.2,
+        25.8
       ]
     },
     "ppo_adaptive": {
-      "total_deficit_mcm": 487.65,
-      "total_spill_mcm": 1712.25,
-      "total_transfer_mcm": 1741.98,
-      "total_energy_kwh": 113914761.2,
-      "total_reward": 0.56,
+      "total_deficit_mcm": 254.32,
+      "total_spill_mcm": 1869.92,
+      "total_transfer_mcm": 2096.98,
+      "total_energy_kwh": 137130127.3,
+      "total_reward": 1.33,
       "monthly_transfers_mcm": [
-        166.0,
         186.6,
         186.6,
         186.6,
         186.6,
         186.6,
+        44.4,
         186.6,
         186.6,
         186.6,
-        4.0,
-        16.8,
-        62.4
+        186.6,
+        186.6,
+        186.6
       ]
     }
   },
   "FLOOD": {
     "no_transfer": {
-      "total_deficit_mcm": 1149.6,
-      "total_spill_mcm": 46421.72,
+      "total_deficit_mcm": 1150.0,
+      "total_spill_mcm": 41406.12,
       "total_transfer_mcm": 0.0,
       "total_energy_kwh": 0.0,
-      "total_reward": -9.7,
+      "total_reward": -10.77,
       "monthly_transfers_mcm": [
         0.0,
         0.0,
@@ -194,11 +194,11 @@
       ]
     },
     "rule_curve": {
-      "total_deficit_mcm": 922.69,
-      "total_spill_mcm": 46240.29,
+      "total_deficit_mcm": 859.5,
+      "total_spill_mcm": 41223.38,
       "total_transfer_mcm": 597.12,
       "total_energy_kwh": 39048064.8,
-      "total_reward": -8.65,
+      "total_reward": -7.88,
       "monthly_transfers_mcm": [
         9.3,
         9.3,
@@ -215,45 +215,303 @@
       ]
     },
     "nsga2_optimal": {
-      "total_deficit_mcm": 865.4,
-      "total_spill_mcm": 46092.36,
-      "total_transfer_mcm": 747.89,
-      "total_energy_kwh": 48907701.6,
-      "total_reward": -8.77,
+      "total_deficit_mcm": 812.27,
+      "total_spill_mcm": 41113.63,
+      "total_transfer_mcm": 646.38,
+      "total_energy_kwh": 42269530.4,
+      "total_reward": -8.07,
       "monthly_transfers_mcm": [
-        8.0,
-        78.2,
-        129.7,
-        130.8,
-        74.5,
-        40.1,
-        1.7,
-        106.7,
-        103.6,
-        25.6,
-        21.6,
-        27.4
+        117.6,
+        126.7,
+        118.7,
+        2.4,
+        11.9,
+        29.7,
+        0.6,
+        85.3,
+        84.7,
+        6.9,
+        36.2,
+        25.8
       ]
     },
     "ppo_adaptive": {
-      "total_deficit_mcm": 428.58,
-      "total_spill_mcm": 45784.59,
-      "total_transfer_mcm": 1897.43,
-      "total_energy_kwh": 124080711.6,
-      "total_reward": -8.27,
+      "total_deficit_mcm": 249.9,
+      "total_spill_mcm": 40994.2,
+      "total_transfer_mcm": 2105.45,
+      "total_energy_kwh": 137683580.3,
+      "total_reward": -6.28,
       "monthly_transfers_mcm": [
-        166.0,
+        186.6,
+        186.6,
+        186.6,
+        186.6,
+        52.8,
         186.6,
         186.6,
         186.6,
         186.6,
         186.6,
         186.6,
+        186.6
+      ]
+    }
+  },
+  "HIST_2007": {
+    "no_transfer": {
+      "total_deficit_mcm": 1150.0,
+      "total_spill_mcm": 1631.16,
+      "total_transfer_mcm": 0.0,
+      "total_energy_kwh": 0.0,
+      "total_reward": -4.63,
+      "monthly_transfers_mcm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rule_curve": {
+      "total_deficit_mcm": 859.5,
+      "total_spill_mcm": 1420.4,
+      "total_transfer_mcm": 597.12,
+      "total_energy_kwh": 39048064.8,
+      "total_reward": -0.85,
+      "monthly_transfers_mcm": [
+        9.3,
+        9.3,
+        9.3,
+        9.3,
+        9.3,
+        9.3,
+        130.6,
+        130.6,
+        130.6,
+        130.6,
+        9.3,
+        9.3
+      ]
+    },
+    "nsga2_optimal": {
+      "total_deficit_mcm": 812.27,
+      "total_spill_mcm": 1304.88,
+      "total_transfer_mcm": 646.38,
+      "total_energy_kwh": 42269530.4,
+      "total_reward": -0.35,
+      "monthly_transfers_mcm": [
+        117.6,
+        126.7,
+        118.7,
+        2.4,
+        11.9,
+        29.7,
+        0.6,
+        85.3,
+        84.7,
+        6.9,
+        36.2,
+        25.8
+      ]
+    },
+    "ppo_adaptive": {
+      "total_deficit_mcm": 266.94,
+      "total_spill_mcm": 1881.65,
+      "total_transfer_mcm": 2072.83,
+      "total_energy_kwh": 135550359.3,
+      "total_reward": 1.1,
+      "monthly_transfers_mcm": [
         186.6,
         186.6,
-        94.0,
-        52.3,
-        92.4
+        186.6,
+        186.6,
+        186.6,
+        20.2,
+        186.6,
+        186.6,
+        186.6,
+        186.6,
+        186.6,
+        186.6
+      ]
+    }
+  },
+  "HIST_2015": {
+    "no_transfer": {
+      "total_deficit_mcm": 1150.0,
+      "total_spill_mcm": 4168.47,
+      "total_transfer_mcm": 0.0,
+      "total_energy_kwh": 0.0,
+      "total_reward": -7.02,
+      "monthly_transfers_mcm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rule_curve": {
+      "total_deficit_mcm": 859.5,
+      "total_spill_mcm": 4046.97,
+      "total_transfer_mcm": 597.12,
+      "total_energy_kwh": 39048064.8,
+      "total_reward": -4.34,
+      "monthly_transfers_mcm": [
+        9.3,
+        9.3,
+        9.3,
+        9.3,
+        9.3,
+        9.3,
+        130.6,
+        130.6,
+        130.6,
+        130.6,
+        9.3,
+        9.3
+      ]
+    },
+    "nsga2_optimal": {
+      "total_deficit_mcm": 812.27,
+      "total_spill_mcm": 3873.91,
+      "total_transfer_mcm": 646.38,
+      "total_energy_kwh": 42269530.4,
+      "total_reward": -4.23,
+      "monthly_transfers_mcm": [
+        117.6,
+        126.7,
+        118.7,
+        2.4,
+        11.9,
+        29.7,
+        0.6,
+        85.3,
+        84.7,
+        6.9,
+        36.2,
+        25.8
+      ]
+    },
+    "ppo_adaptive": {
+      "total_deficit_mcm": 235.38,
+      "total_spill_mcm": 4256.6,
+      "total_transfer_mcm": 2133.24,
+      "total_energy_kwh": 139501006.2,
+      "total_reward": -2.91,
+      "monthly_transfers_mcm": [
+        186.6,
+        186.6,
+        186.6,
+        186.6,
+        186.6,
+        80.6,
+        186.6,
+        186.6,
+        186.6,
+        186.6,
+        186.6,
+        186.6
+      ]
+    }
+  },
+  "HIST_2019": {
+    "no_transfer": {
+      "total_deficit_mcm": 1150.0,
+      "total_spill_mcm": 36210.84,
+      "total_transfer_mcm": 0.0,
+      "total_energy_kwh": 0.0,
+      "total_reward": -11.29,
+      "monthly_transfers_mcm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rule_curve": {
+      "total_deficit_mcm": 859.5,
+      "total_spill_mcm": 36196.33,
+      "total_transfer_mcm": 597.12,
+      "total_energy_kwh": 39048064.8,
+      "total_reward": -8.45,
+      "monthly_transfers_mcm": [
+        9.3,
+        9.3,
+        9.3,
+        9.3,
+        9.3,
+        9.3,
+        130.6,
+        130.6,
+        130.6,
+        130.6,
+        9.3,
+        9.3
+      ]
+    },
+    "nsga2_optimal": {
+      "total_deficit_mcm": 812.27,
+      "total_spill_mcm": 36134.08,
+      "total_transfer_mcm": 646.38,
+      "total_energy_kwh": 42269530.4,
+      "total_reward": -8.65,
+      "monthly_transfers_mcm": [
+        117.6,
+        126.7,
+        118.7,
+        2.4,
+        11.9,
+        29.7,
+        0.6,
+        85.3,
+        84.7,
+        6.9,
+        36.2,
+        25.8
+      ]
+    },
+    "ppo_adaptive": {
+      "total_deficit_mcm": 246.76,
+      "total_spill_mcm": 36026.64,
+      "total_transfer_mcm": 2111.45,
+      "total_energy_kwh": 138076340.8,
+      "total_reward": -6.85,
+      "monthly_transfers_mcm": [
+        186.6,
+        186.6,
+        186.6,
+        186.6,
+        186.6,
+        58.9,
+        186.6,
+        186.6,
+        186.6,
+        186.6,
+        186.6,
+        186.6
       ]
     }
   }
