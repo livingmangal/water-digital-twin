@@ -5,9 +5,17 @@ Validates REST endpoints for status, geospatial assets, simulation execution, Pa
 
 import pytest
 from fastapi.testclient import TestClient
-from dashboard.backend.main import app
+from backend.main import app
 
 client = TestClient(app)
+
+
+def test_api_root():
+    res = client.get("/")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["status"] == "OPERATIONAL"
+    assert data["docs"] == "/docs"
 
 def test_api_status():
     res = client.get("/api/status")
@@ -23,8 +31,11 @@ def test_geospatial_network_endpoint():
     data = res.json()
     assert "basins" in data
     assert "reservoirs" in data
+    assert "phase2_assets" in data
+    assert "gauges" in data
     assert "canals" in data
     assert len(data["reservoirs"]["features"]) >= 4
+    assert len(data["gauges"]["features"]) >= 5
 
 def test_simulation_run_endpoint():
     res = client.get("/api/simulation/run?scenario=NORMAL&policy=NSGA2&rainfall_scale=1.0")
@@ -69,3 +80,32 @@ def test_rl_dispatch_endpoint():
     assert data["status"] == "DISPATCH_RECOMMENDED"
     assert 0.0 <= data["action_canal_fraction"] <= 1.0
     assert data["recommended_transfer_mcm"] >= 0.0
+
+
+def test_maps_config_endpoint():
+    res = client.get("/api/maps/config")
+    assert res.status_code == 200
+    data = res.json()
+    assert "providers" in data
+    assert "esri_satellite" in data["providers"]
+    assert "key_places" in data and len(data["key_places"]) >= 5
+
+
+def test_historical_climate_and_research_endpoints():
+    res_clim = client.get("/api/climate/historical")
+    assert res_clim.status_code == 200
+    clim_data = res_clim.json()
+    assert len(clim_data["years"]) == 24
+
+    res_sim = client.get("/api/simulation/run?scenario=HIST_2015&policy=PPO")
+    assert res_sim.status_code == 200
+    sim_data = res_sim.json()
+    assert sim_data["scenario"] == "HIST_2015"
+    assert "baseline_deficit_mcm" in sim_data["summary"]
+    assert sim_data["summary"]["max_mass_balance_error_mcm"] < 1e-3
+
+    res_res = client.get("/api/research/index")
+    assert res_res.status_code == 200
+    res_data = res_res.json()
+    assert len(res_data["categories"]["govt_of_india"]) >= 4
+    assert len(res_data["categories"]["academic_papers"]) >= 3
