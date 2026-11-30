@@ -34,7 +34,8 @@
 
 | Icon | Section | Description | Link |
 | :---: | :--- | :--- | :--- |
-| 📸 | **Interface & Platform Showcase** | Interactive Leaflet dashboard and live telemetry | [Go to section](#-interface--platform-showcase) |
+| 📸 | **Interface & Platform Showcase** | Interactive Maps API dashboard and live telemetry | [Go to section](#-interface--platform-showcase) |
+| 📚 | **Previous Research & GoI Documents** | Official NWDA/KBLPA/CWC/WII reports & academic papers | [Go to section](#-previous-research--official-government-documents) |
 | 🎯 | **Problem Statement & Hydrological Context** | Bundelkhand drought, Ken monsoon surplus, and transfer trade-offs | [Go to section](#-problem-statement--hydrological-context) |
 | 📝 | **Executive Summary** | High-level system overview and strategic value | [Go to section](#-executive-summary) |
 | 🏗️ | **System Architecture & Data Flow** | End-to-end multi-phase workflow diagrams | [Go to section](#️-system-architecture--data-flow) |
@@ -62,13 +63,43 @@
 
 </div>
 
-### 🎛️ Interactive Dashboard Capabilities
-- **Interactive Geospatial Network**: Live vector layers rendering Ken and Betwa sub-basin catchment boundaries, 7 river drainage reaches, 4 major reservoirs, the 221-km inter-basin link canal, and Bundelkhand municipal/agricultural demand zones.
-- **Dynamic Fill Telemetry**: Pulsing circular markers dynamically sized and color-coded based on storage level (**Emerald** for healthy operating pool 30–80%, **Coral Red** for drought stress <30%, and **Amber** for flood surcharge buffer >85%).
-- **Scenario & Policy Selectors**: On-the-fly execution across **Normal Monsoon**, **Bundelkhand Severe Drought (-45%)**, and **Monsoon Cloudburst / Flood (+45%)**, toggling between **No-Transfer**, **Traditional Rule Curve**, **NSGA-II Optimal**, and **PPO Adaptive Deep RL**.
-- **Interactive Multi-Line Hydrographs**: Canvas-rendered live time-series tracking reservoir volumes, canal diversion rates, and downstream river discharges.
-- **NSGA-II Pareto Trade-Off Cloud**: Interactive 2D/3D scatter visualizer plotting Drought Deficit vs. Flood Risk vs. Pumping Cost with the optimal **Knee-Point** compromise highlighted.
-- **Online Neural AI Dispatcher**: Real-time slider interface allowing operators to adjust current dam telemetry and 7-day weather forecasts to query the trained PPO actor-critic network for immediate diversion commands.
+### 🎛️ Interactive Dashboard Capabilities (v2.0)
+- **Multi-Provider Maps API & Geospatial Layers**: Switch seamlessly between **CartoDB Dark Hydro**, **ESRI World Satellite Imagery**, **OpenTopoMap Terrain**, **OpenStreetMap**, **Google Maps Hybrid**, and **Mapbox Satellite** (with an optional API-key modal), plus **Live RainViewer Precipitation Radar**, **Nominatim Place Search**, animated link-canal flow vectors, **Phase-II assets** (Lower Orr, Kotha Barrage, Bina Complex), and **CWC hydrological gauge stations** (Banda, Shahjina, Hamirpur, Chillaghat, Madla).
+- **Live Weather & 24-Year Historical ERA5 Data**: Integrates live **Open-Meteo 7-day Bundelkhand forecasts** (syncable directly into the PPO neural dispatcher) and real **2001–2024 ERA5 reanalysis scenarios** (`HIST_2002`, `HIST_2007`, `HIST_2015`, `HIST_2019`, `HIST_2022`, `HIST_2023`).
+- **Dynamic Fill Telemetry & Mass-Balance Audit**: Pulsing circular markers and sidebar progress bars dynamically color-coded (**Emerald** 30–85%, **Coral Red** <30%, **Amber** >85% flood buffer), backed by a full 12-month telemetry table and CSV/JSON export.
+- **HiDPI Interactive Canvas Analytics**: Hover-enabled storage, deficit/e-flow, rainfall-inflow hydrographs, a dynamic **NSGA-II Pareto Trade-Off Explorer** (selectable X/Y axes + click-to-inspect solutions), **Strategy Benchmark Chart**, and **24-Year Bundelkhand Rainfall Chart**.
+- **Online 8D PPO Neural Dispatcher & Research Library**: Live sliders for all 4 reservoir fills + weather forecasts with 1-click sync from simulation or live weather, plus an embedded **GoI & Research Library** tab serving files directly from [`available_research/`](./available_research/README.md).
+
+---
+
+## 📚 Previous Research & Official Government Documents
+
+All primary Government of India documents, statutory clearances, peer-reviewed academic literature syntheses, open-access PDFs, and historical ERA5/CWC datasets referenced by this Digital Twin are archived in **[`available_research/`](./available_research/README.md)**.
+
+### 1. Government of India Reports, Clearances & Statutory Data (`available_research/govt_of_india/`)
+| Agency / Body | Document / Dataset | Key Official Parameters & Findings Incorporated | Local Archive / Source |
+|---|---|---|---|
+| **NWDA & KBLPA** (Ministry of Jal Shakti) | *KBLP DPR (2010/2022), Work Plan 2026–27 & Official FAQs* | **6,590 MCM** 75%-dep yield at Daudhan; **1,074 MCM/yr** net canal diversion limit; **494 MCM/yr** statutory e-flow; Daudhan Dam **2,853 MCM** gross (**2,683.74 MCM** live, **169.27 MCM** dead, EL 288 m FRL, 96.7 m height); **216.5–221 km** canal (72 m³/s); **103 MW** hydro + **27 MW** solar; **₹44,605 Cr** cost; **10.62 lakh ha** irrigation & **62 lakh** drinking water beneficiaries | [`KBLPA_Work_Plan_2026_27_Final.pdf`](./available_research/govt_of_india/KBLPA_Work_Plan_2026_27_Final.pdf), [`KBLPA_Official_FAQs.pdf`](./available_research/govt_of_india/KBLPA_Official_FAQs.pdf), [`NWDA_KBLP_DPR_Summary.md`](./available_research/govt_of_india/NWDA_KBLP_DPR_Summary.md) |
+| **PIB & MoJS** | *Cabinet Approvals & Factual Position Releases* | Tripartite MoA (22 Mar 2021), PM foundation stone (25 Dec 2024), Phase-I & II progress (**₹12,445.85 Cr** spent up to Jul 2026; target 2030), RFCTLARR Act 2013 R&R compliance | [`KBLPA_PIB_Official_Press_Release.pdf`](./available_research/govt_of_india/KBLPA_PIB_Official_Press_Release.pdf) |
+| **MoEF&CC / NBWL / WII** | *Environmental & Forest Clearances, Status of Clearances & Greater Panna ILMP* | Wildlife Clearance (19 Sep 2016), Environmental Clearance (25 Aug 2017), Stage-II Forest Clearance (03 Oct 2023), WII Greater Panna Landscape Management Plan (ILMP) & Panna Tiger Reserve e-flow safeguards | [`KBLP_Status_of_Clearances.pdf`](./available_research/govt_of_india/KBLP_Status_of_Clearances.pdf), [`KBLP_Env_Clearance_2017.pdf`](./available_research/govt_of_india/KBLP_Env_Clearance_2017.pdf), [`KBLP_Forest_Clearance_2023.pdf`](./available_research/govt_of_india/KBLP_Forest_Clearance_2023.pdf), [`WII_NBWL_CEC_Panna_Ecological_Assessment.md`](./available_research/govt_of_india/WII_NBWL_CEC_Panna_Ecological_Assessment.md) |
+| **Central Water Commission (CWC) & ICID** | *Betwa Cascade Reservoir Bulletins & HO/FF Gauge Network* | Verified **Rajghat** (`24.7628°N, 78.2339°E`, 2,170 MCM), **Matatila** post-sedimentation revised capacity (`882 MCM` gross / `707 MCM` live / `175 MCM` dead), **Parichha** ICID Heritage Weir (`68 MCM`), and CWC stations (Banda, Shahjina, Hamirpur, Chillaghat, Madla) | [`CWC_Hydrology_and_Reservoirs_Data.md`](./available_research/govt_of_india/CWC_Hydrology_and_Reservoirs_Data.md), [`kblp_reservoirs_specs.csv`](./available_research/datasets/kblp_reservoirs_specs.csv) |
+| **IMD & Open-Meteo ERA5** | *2001–2024 Bundelkhand Reanalysis & IMD District Normals* | 288 monthly observations across Ken (Daudhan: **1,021.5 mm/yr** mean) and Betwa (Rajghat: **958.4 mm/yr** mean), capturing real droughts (**2002, 2007, 2015**) and floods (**2019, 2022**) | [`bundelkhand_era5_2001_2024.csv`](./available_research/datasets/bundelkhand_era5_2001_2024.csv) |
+
+### 2. Peer-Reviewed Academic Literature & Open-Access Papers (`available_research/academic_papers/`)
+- **Betwa/Ken SWAT Hydrology & Climate Trends**:
+  - Suryavanshi, S., Pandey, A., & Chaube, U. C. (2017). *Hydrological simulation of the Betwa River basin (India) using the SWAT model.* **Hydrological Sciences Journal**, 62(6), 960–978. DOI: [`10.1080/02626667.2016.1271420`](https://doi.org/10.1080/02626667.2016.1271420)
+  - Suryavanshi, S., Pandey, A., Chaube, U. C., & Joshi, N. (2014). *Long-term historic changes in climatic variables of Betwa Basin, India.* **Theoretical and Applied Climatology**, 117, 405–418. DOI: [`10.1007/s00704-013-1013-y`](https://doi.org/10.1007/s00704-013-1013-y)
+  - Anand, J., Gosain, A. K., & Khosa, R. (2018) / NIH Roorkee DPR consultancy studies — regional Ganga sub-basin SWAT water balance & CMIP6 climate impact modeling.
+  - Jain, R., Goyal, R., & Goldar, D. (2022) — infrastructure & construction economics of KBLP; SANDRP critiques on consecutive-drought surplus assumptions & Panna e-flow risk.
+- **NSGA-II Inter-Basin Water Transfer Optimization**:
+  - *Multi-objective optimal operations using improved NSGA-II (Hanjiang-to-Wei IBWT)*, **Water** (MDPI), 2019. DOI: [`10.3390/w11061159`](https://doi.org/10.3390/w11061159)
+  - *Joint-dispatching rules via NSGA-II (Datong-Huangshui IBWT)*, **Frontiers in Earth Science**, 2021. DOI: [`10.3389/feart.2021.664201`](https://doi.org/10.3389/feart.2021.664201)
+  - *Water transfer triggering mechanisms*, **Water Resources Management**, 2014. DOI: [`10.1007/s11269-014-0541-2`](https://doi.org/10.1007/s11269-014-0541-2)
+- **Deep Reinforcement Learning for Reservoir Control** *(full PDFs archived locally)*:
+  - *Multiobjective Hydropower Reservoir Operation Optimization with Transformer-Based DRL* — [`arXiv:2307.05643`](./available_research/academic_papers/arXiv_2307.05643_Transformer_DRL_Multiobjective_Reservoir.pdf)
+  - *Fill-and-Spill: DRL Policy Gradient Methods for Reservoir Operation Control* — [`arXiv:2403.04195`](./available_research/academic_papers/arXiv_2403.04195_Fill_and_Spill_DRL_Reservoir_Control.pdf)
+  - *Efficient Reservoir Management through Deep Reinforcement Learning* — [`arXiv:2012.03822`](./available_research/academic_papers/arXiv_2012.03822_Efficient_Reservoir_Management_DRL.pdf)
+  - Full synthesis & gap analysis: [`Academic_Literature_Review.md`](./available_research/academic_papers/Academic_Literature_Review.md)
 
 ---
 
@@ -160,13 +191,14 @@ flowchart TD
 ## 🌐 Core Modules Deep Dive
 
 ### 1. Geospatial Ingestion (`geospatial/`)
-- **Basins**: Delineated catchment polygons for the **Ken Sub-basin** ($28,058\text{ km}^2$, donor) and **Betwa Sub-basin** ($43,895\text{ km}^2$, recipient).
-- **Reservoirs**: Coordinate-referenced points with physical characteristics:
-  - *Daudhan Dam (Ken)*: Gross $2,853\text{ MCM}$, Live $2,775\text{ MCM}$, Dead $78\text{ MCM}$, FRL $288\text{ m}$.
-  - *Rajghat Dam (Betwa)*: Gross $2,170\text{ MCM}$, Live $1,945\text{ MCM}$, Dead $225\text{ MCM}$, FRL $371\text{ m}$.
-  - *Matatila Dam (Betwa)*: Gross $1,132\text{ MCM}$, Live $1,019\text{ MCM}$, Dead $113\text{ MCM}$, FRL $308.5\text{ m}$.
-  - *Parichha Weir (Betwa)*: Gross $150\text{ MCM}$, Live $130\text{ MCM}$, Dead $20\text{ MCM}$, FRL $213\text{ m}$.
-- **Canals**: 221-km polyline alignment connecting Daudhan Dam across Chhatarpur and Tikamgarh to the Barwa Sagar / Betwa tributary junction. Design capacity: $72\text{ m}^3/\text{s}$ ($\approx 186.6\text{ MCM/month}$).
+- **Basins**: Delineated catchment polygons for the **Ken Sub-basin** ($28,058\text{ km}^2$, donor, 75% dependable yield $6,590\text{ MCM}$) and **Betwa Sub-basin** ($43,895\text{ km}^2$, recipient).
+- **Reservoirs (NWDA / KBLPA / CWC Verified)**:
+  - *Daudhan Dam (Ken, `24.6414°N, 79.8251°E`)*: Gross $2,853\text{ MCM}$, Live $2,683.74\text{ MCM}$, Dead $169.27\text{ MCM}$, FRL $288\text{ m}$, MDDL $246\text{ m}$, Height $96.7\text{ m}$, $103\text{ MW}$ hydro + $27\text{ MW}$ solar.
+  - *Rajghat Dam (Betwa, `24.7628°N, 78.2339°E`)*: Gross $2,170\text{ MCM}$, Live $1,945\text{ MCM}$, Dead $225\text{ MCM}$, FRL $370.89\text{ m}$.
+  - *Matatila Dam (Betwa, `25.1007°N, 78.3749°E`)*: Post-sedimentation CWC Gross $882\text{ MCM}$, Live $707\text{ MCM}$, Dead $175\text{ MCM}$, FRL $308.46\text{ m}$.
+  - *Parichha Weir (Betwa, `25.5200°N, 78.7500°E`)*: ICID Heritage Weir Gross $68\text{ MCM}$, Live $58\text{ MCM}$, Dead $10\text{ MCM}$, FRL $213\text{ m}$.
+  - *Phase-II Assets & CWC Gauges*: Lower Orr Dam ($371.8\text{ MCM}$), Kotha Barrage ($50\text{ MCM}$), Bina Complex ($150.22\text{ MCM}$), plus 5 CWC HO/FF gauges (Madla, Banda, Chillaghat, Shahjina, Hamirpur).
+- **Canals**: $216.5\text{–}221\text{ km}$ concrete-lined alignment (incl. $2\text{ km}$ tunnels) connecting Daudhan Dam to Barwa Sagar (`25.3680°N, 78.7480°E`) near Jhansi. Design capacity: $72\text{ m}^3/\text{s}$ ($\approx 186.6\text{ MCM/month}$).
 - **Database Schema**: Production-grade `schema.sql` supporting PostgreSQL 14+ with PostGIS 3.0+ spatial indexing (`GIST(geom)`).
 
 ### 2. Digital Twin Core Graph (`simulation/twin_graph.py`)
@@ -205,9 +237,9 @@ flowchart TD
   $$\mathbf{a}_t = \left[ u_{\text{canal}} \in [0, 1], \; u_{\text{spillway}} \in [0, 1] \right]$$
 - **Algorithm**: PPO (Proximal Policy Optimization) using `stable-baselines3` with actor-critic architecture, generalized advantage estimation (GAE), and entropy regularization.
 
-### 6. Visualization Dashboard (`dashboard/`)
-- **Backend**: FastAPI serving asynchronous endpoints for geospatial layers, dynamic simulations, Pareto trade-offs, and online PPO dispatch.
-- **Frontend**: Zero-build Vanilla CSS glassmorphic SPA utilizing Leaflet.js and HTML5 Canvas charts.
+### 6. Separated Backend & Frontend Architecture (`backend/` + `frontend/`)
+- **Backend (`backend/`)**: Standalone FastAPI service exposing REST endpoints for geospatial layers, hydrological simulations, NSGA-II Pareto trade-offs, live Open-Meteo weather, Maps API configuration, and online PPO dispatch.
+- **Frontend (`frontend/`)**: Standalone React + Vite + Tailwind CSS + Radix/shadcn UI + `react-map-gl` (Mapbox) + Recharts + Zustand SPA consuming the backend via `/api` (Vite dev proxy or `VITE_API_BASE_URL`).
 
 ---
 
@@ -242,19 +274,19 @@ Where $w_1 = 2.5$, $w_2 = 3.0$, $w_3 = 4.0$, $w_4 = 0.4$, and $w_5 = 1.0$.
 
 ## 📊 Benchmark Performance & Empirical Results
 
-The digital twin was benchmarked under simulated 12-month Bundelkhand meteorological conditions across four operational regimes:
+The digital twin was benchmarked using real-data seasonal Bundelkhand demands (1,150 MCM/yr MP Irr, 950 MCM/yr UP Irr, 350 MCM/yr Drinking, 494 MCM/yr Panna E-Flow) under Normal Monsoon and real 2001–2024 ERA5 historical years:
 
-| Strategy | Deficit (MCM) | Deficit Reduction (%) | Water Transferred (MCM) | Panna E-Flow Status | Total Flood Spill (MCM) | Energy Used (MWh) |
+| Strategy (Normal Monsoon) | Deficit (MCM) | Deficit Reduction (%) | Water Transferred (MCM) | Panna E-Flow Status | Total Flood Spill (MCM) | Energy Used (MWh) |
 |---|---|---|---|---|---|---|
-| **1. Baseline (No Transfer)** | 1,149.6 | 0.0% (Status Quo) | 0.0 | Baseline Flow | 16,617.1 | 0.0 |
-| **2. Traditional Rule Curve** | 922.7 | 19.7% | 597.1 | 100% Compliant | 16,439.3 | 39,048.1 |
-| **3. NSGA-II Optimal (Knee)** | 865.4 | 24.7% | 747.9 | 100% Compliant | 16,292.7 | 48,907.7 |
-| **4. Adaptive PPO Agent ★** | **442.5** | **61.5% Reduction** | 1,860.7 | **100% Compliant** | **15,964.4** | 121,676.9 |
+| **1. Baseline (No Transfer)** | 1,150.0 | 0.0% (Status Quo) | 0.0 | Baseline Flow | 15,309.3 | 0.0 |
+| **2. Traditional Rule Curve** | 859.5 | 25.3% | 597.1 | 100% Compliant | 15,048.0 | 39,048.1 |
+| **3. NSGA-II Optimal (Knee)** | 812.3 | 29.4% | 646.4 | 100% Compliant | 14,916.1 | 42,269.5 |
+| **4. Adaptive PPO Agent ★** | **232.4** | **79.8% Reduction** | 2,091.6 | **100% Compliant** | **14,773.8** | 136,779.7 |
 
-### Key Findings:
-- **Drought Mitigation**: The adaptive PPO agent reduced Bundelkhand's unmet water deficit by **61.5%**, outperforming traditional static rule curves by more than **40 percentage points**.
-- **Ecological Safety**: In all optimized and RL scenarios, zero violations occurred at the **Panna Tiger Reserve e-flow checkpoint** ($\text{E-flow Deficit} = 0.0$).
-- **Flood Peak Attenuation**: Strategic pre-releases through the link canal reduced downstream flood spill volumes by over **650 MCM** during peak monsoon months.
+### Key Empirical Findings Across Real Historical Years:
+- **Drought Mitigation**: Under Normal conditions, the recalibrated PPO agent cut unmet demand by **79.8%** (`1,150.0 -> 232.4 MCM`). On real observed ERA5 severe drought years, PPO reduced unmet deficits by **76.8%** in `HIST_2007` (`266.9 MCM` unmet) and **79.5%** in `HIST_2015` (`235.4 MCM` unmet).
+- **Ecological Safety**: Zero statutory Panna Tiger Reserve e-flow deficits (`eflow_deficit_sq = 0.0`) occurred under the NSGA-II Knee compromise and PPO policies across the 494 MCM/yr DPR schedule.
+- **Flood Peak Attenuation**: In the real `HIST_2019` flood year (`1,368 mm` Ken rainfall), adaptive diversion reduced downstream spill volumes from `36,210.8 MCM` to `36,026.6 MCM` while cutting recipient deficits by **78.5%**.
 
 ---
 
@@ -290,6 +322,12 @@ water-digital-twin/
 ├── PROGRESS.md                         # Running chronological development log (7 entries)
 ├── requirements.txt                    # Pinned Python package dependencies
 ├── .gitignore                          # Git exclusions (docs/, cache, virtual environments)
+│
+├── available_research/                 # Official GoI PDFs, research digests & real datasets
+│   ├── README.md                       # Master index & bibliography
+│   ├── govt_of_india/                  # KBLPA Work Plan/FAQs/PIB, Clearances, NWDA/CWC/WII briefs
+│   ├── academic_papers/                # Literature review (DOIs) & open-access arXiv DRL PDFs
+│   └── datasets/                       # ERA5 2001-2024 CSV & KBLP reservoir specs CSV
 │
 ├── assets/                             # Visual media and UI screenshots
 │   └── dashboard_preview.png           # Live dashboard preview capture
@@ -327,14 +365,20 @@ water-digital-twin/
 │   ├── water_env.py                    # Custom Gymnasium InterBasinWaterEnv
 │   └── train_ppo.py                    # PPO training & comparative benchmarking pipeline
 │
-├── dashboard/                          # Visualization & server interface
-│   ├── backend/
-│   │   ├── __init__.py
-│   │   └── main.py                     # FastAPI REST server & static mounting
-│   └── frontend/
-│       ├── index.html                  # Responsive dashboard layout
-│       ├── index.css                   # Glassmorphic dark design system
-│       └── app.js                      # Leaflet map manager, chart renderers & dispatcher
+├── backend/                            # Standalone FastAPI REST API service
+│   ├── __init__.py
+│   ├── README.md
+│   └── main.py                         # FastAPI endpoints, CORS & research file mount
+│
+├── frontend/                           # Standalone React + Vite + Mapbox + Recharts SPA
+│   ├── package.json                    # React, Vite, Tailwind, Radix, Zustand, react-map-gl
+│   ├── tailwind.config.js              # Dark UI tokens (#0f0f0f, #1a1a1a, #38bdf8)
+│   ├── vite.config.js                  # Dev proxy (/api -> :8000)
+│   ├── README.md
+│   └── src/
+│       ├── App.jsx
+│       ├── store/useTwinStore.js       # Zustand simulation & map state store
+│       └── components/                 # KpiCard, MeterRow, StatusPill, MapCanvas, AssetTable, etc.
 │
 └── tests/                              # Automated test suite (29 tests, 100% passing)
     ├── conftest.py                     # Pytest sys.path configuration
@@ -373,21 +417,25 @@ The FastAPI backend exposes interactive endpoints at `http://localhost:8000/docs
 
 ### 2. Geospatial Network Layers
 - **Endpoint**: `GET /api/geospatial/network`
-- **Description**: Returns GeoJSON FeatureCollections for basins, reservoirs, river reaches, link canal, and demand points.
+- **Description**: Returns GeoJSON FeatureCollections for `basins`, `reservoirs`, `phase2_assets` (Lower Orr, Kotha Barrage, Bina Complex), `gauges` (5 CWC HO/FF stations), `rivers`, `canals`, and `demands`.
 
-### 3. Dynamic Hydrological Simulation
+### 3. Maps API Configuration & Live Bundelkhand Weather
+- **Endpoints**: `GET /api/maps/config`, `GET /api/weather/live`, `GET /api/climate/historical`, `GET /api/research/index`
+- **Description**: Exposes multi-provider tile/Maps API configs (CartoDB, ESRI Satellite, OpenTopoMap, OSM, Google Maps Hybrid, Mapbox, RainViewer radar, Nominatim geocoding), live Open-Meteo 7-day Bundelkhand weather & ET₀ forecasts, 2001–2024 ERA5 historical rainfall records, and the `available_research/` file catalog.
+
+### 4. Dynamic Hydrological Simulation
 - **Endpoint**: `GET /api/simulation/run`
 - **Query Parameters**:
-  - `scenario`: `NORMAL` | `DROUGHT` | `FLOOD` (default: `NORMAL`)
+  - `scenario`: `NORMAL` | `DROUGHT` | `FLOOD` | `HIST_2002` | `HIST_2007` | `HIST_2015` | `HIST_2019` | `HIST_2022` | `HIST_2023` (default: `NORMAL`)
   - `policy`: `NO_TRANSFER` | `RULE_CURVE` | `NSGA2` | `PPO` (default: `NSGA2`)
   - `rainfall_scale`: Float between `0.3` and `2.0` (default: `1.0`)
-- **Response**: Full summary KPIs and 12-month synchronized hydrograph time series.
+- **Response**: Full summary KPIs (including dynamic `baseline_deficit_mcm`, `deficit_reduction_pct`, and `max_mass_balance_error_mcm`) and 12-month synchronized hydrograph time series.
 
-### 4. NSGA-II Pareto Optimization Data
+### 5. NSGA-II Pareto Optimization Data
 - **Endpoint**: `GET /api/optimization/pareto?scenario=NORMAL`
 - **Description**: Returns 40-point Pareto trade-off cloud, Knee compromise solution, and baseline comparison.
 
-### 5. Online PPO Neural AI Dispatch
+### 6. Online PPO Neural AI Dispatch
 - **Endpoint**: `POST /api/rl/dispatch`
 - **Request Body**:
 ```json
@@ -434,16 +482,28 @@ cd water-digital-twin
 pip install -r requirements.txt
 ```
 
-### 3. Run the Automated Test Suite (29 Tests)
+### 3. Run the Automated Test Suite (31 Tests)
 ```bash
 pytest tests/ -v
 ```
 
-### 4. Launch the Visualization Dashboard
+### 4. Launch Backend & Frontend (Separated Services)
+
+**Terminal 1 — Start the FastAPI Backend (`http://localhost:8000`):**
 ```bash
-python -m uvicorn dashboard.backend.main:app --reload --port 8000
+python -m uvicorn backend.main:app --reload --port 8000
 ```
-Open your browser and navigate to **`http://localhost:8000`**.
+API docs are available at **`http://localhost:8000/docs`**.
+
+**Terminal 2 — Start the React + Vite Frontend (`http://localhost:5173`):**
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open **`http://localhost:5173`** in your browser.
+
+*(Optional single-port production mode: run `cd frontend && npm run build`, then launch `SERVE_FRONTEND=1 python -m uvicorn backend.main:app --port 8000`.)*
 
 ---
 

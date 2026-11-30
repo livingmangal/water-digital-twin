@@ -15,6 +15,7 @@ This file is a running chronological milestone log for the **AI-Driven Digital T
 | 2026-09-11 | Phase 4 | COMPLETED | Multi-Objective Optimization | NSGA-II canal transfer & storage rule curves |
 | 2026-09-11 | Phase 5 | COMPLETED | Reinforcement Learning Agent | Custom Gym environment & PPO adaptive policy |
 | 2026-09-11 | Phase 6 | COMPLETED | Visualization Dashboard | FastAPI backend + interactive Leaflet UI |
+| 2026-11-27 | Phase 7 | COMPLETED | Real Data, Maps API & Research Library | Real NWDA/CWC/ERA5 data, multi-provider Maps API, Open-Meteo live weather, `available_research/` |
 
 ---
 
@@ -174,3 +175,13 @@ This file is a running chronological milestone log for the **AI-Driven Digital T
   - Complete prototype specification achieved. Future scaling can connect real-time CWC/IMD API telemetry feeds.
 - **Known Limitations**:
   - Frontend utilizes CDN-loaded Leaflet library for zero-build-step rapid deployment.
+
+### Entry 8 — 2026-11-27: Phase 7 — Real Data Calibration, Maps API, Frontend Overhaul & Research Repository
+- **Phase Name**: Phase 7: Real-World Data Integration, Maps API & Research Archive
+- **What Was Implemented**:
+  - **Real Geospatial & Engineering Data (`geospatial/build_spatial_data.py`)**: Updated coordinates and storage capacities to verified KBLPA/NWDA DPR & CWC values: Daudhan (`24.6414°N, 79.8251°E`, 2,853 MCM gross / 2,683.74 MCM live / 169.27 MCM dead), Rajghat (`24.7628°N, 78.2339°E`, FRL 370.89 m), Matatila post-sedimentation (`25.1007°N, 78.3749°E`, 882 MCM gross / 707 MCM live), Parichha ICID Weir (`25.5200°N, 78.7500°E`, 68 MCM), 216.5-km link canal to Barwa Sagar (`25.3680°N, 78.7480°E`), plus Phase-II assets (`phase2_assets.geojson`) and 5 CWC gauge stations (`gauges.geojson`).
+  - **Real Historical Climate & Calibrated Hydrology (`data/climate/real_bundelkhand_era5.json`, `simulation/hydrology.py`)**: Ingested 288 months (2001–2024) of Open-Meteo ERA5 reanalysis precipitation, FAO-56 ET₀, and temperature across Ken (Daudhan), Upper Betwa (Rajghat), and Lower Betwa (Matatila); calibrated SCS-CN parameters to NWDA 6,590 MCM 75%-dependable yield and statutory 494 MCM/yr Panna e-flow; added direct historical year scenarios (`HIST_2002`, `HIST_2007`, `HIST_2015`, `HIST_2019`, `HIST_2022`, `HIST_2023`).
+  - **Recalibrated Optimization & PPO (`optimization/nsga2_optimizer.py`, `rl_agent/`)**: Re-ran NSGA-II and retrained PPO (20,000 steps) with seasonal Bundelkhand demands; PPO achieves 79.8% deficit reduction (`1,150.0 -> 232.4 MCM`) in normal monsoon and 76.8%–79.5% in observed 2007/2015 droughts with 100% Panna e-flow compliance.
+  - **Backend & Frontend v2.0 (`dashboard/`)**: Added `/api/maps/config`, `/api/weather/live`, `/api/climate/historical`, `/api/research/index`, dynamic baseline deficit reduction, and strict mass-balance error auditing (`max_mass_balance_error_mcm`). Upgraded frontend with multi-provider Maps API switcher (CartoDB, ESRI Satellite, OpenTopoMap, OSM, Google Hybrid, Mapbox + API Key modal), RainViewer precipitation radar, Nominatim geocoding, animated canal flow vectors, HiDPI interactive hover charts (including missing `benchmarkChart` and 24-year ERA5 rainfall chart), monthly audit table, CSV/JSON export, full 8D PPO dispatcher with live weather sync, and GoI Research Library tab.
+  - **Available Research Archive (`available_research/`) & README**: Created `available_research/` containing downloaded official GoI KBLPA PDFs (Work Plan 2026–27, PIB Press Release, Official FAQs, Status of Clearances, Env Clearance 2017, Forest Clearance 2023), structured NWDA/CWC/WII briefs, open-access arXiv DRL papers, literature review with DOIs, and ERA5/CWC CSV datasets; added a dedicated Previous Research & GoI Documents section to `README.md`.
+- **Verification**: `pytest tests/ -v` passes 31/31 tests.
